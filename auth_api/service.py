@@ -7,6 +7,7 @@ import jwt
 from fastapi import HTTPException
 from sqlalchemy import and_, delete, func, insert, or_, select, update
 
+from auth_api.password_utils import hash_password, verify_password
 from auth_api.schemas import (
     LoginRequest,
     LoginType,
@@ -32,12 +33,12 @@ def login_service(payload: LoginRequest) -> TokenResponse:
     with get_session() as session, session.begin():
         user = _find_user_by_identifier(session, normalized_identifier)
         if payload.login_type == LoginType.SHOP:
-            if user is None or user["password"] != payload.password or not bool(user["is_shop_admin"]):
+            if user is None or not verify_password(payload.password, user["password"]) or not bool(user["is_shop_admin"]):
                 raise HTTPException(status_code=401, detail="Invalid shop credentials")
             if requested_shop_id and user["shop_id"] != requested_shop_id:
                 raise HTTPException(status_code=403, detail="Account does not belong to this shop")
         else:
-            if user is None or user["password"] != payload.password:
+            if user is None or not verify_password(payload.password, user["password"]):
                 raise HTTPException(status_code=401, detail="Invalid user credentials")
             if requested_shop_id and user["shop_id"] != requested_shop_id:
                 raise HTTPException(status_code=403, detail="User does not belong to this shop")
@@ -72,7 +73,7 @@ def issue_token(payload: TokenRequest) -> TokenResponse:
     if payload.identifier is not None:
         with get_session() as session:
             user = _find_user_by_identifier(session, _normalize_identifier(payload.identifier))
-            if user is None or user["password"] != payload.password:
+            if user is None or not verify_password(payload.password, user["password"]):
                 raise HTTPException(status_code=401, detail="Invalid credentials")
             claims = _claims_from_user(user, now)
     else:
@@ -126,7 +127,7 @@ def sign_up(payload: SignupRequest) -> TokenResponse:
                 name=(payload.name or payload.identifier).strip(),
                 phone=normalized_identifier,
                 email=_normalize_identifier(payload.email or payload.identifier),
-                password=payload.password,
+                password=hash_password(payload.password),
                 shop_id=normalized_shop_id,
                 role=payload.role,
                 subject=user_id,
@@ -183,7 +184,7 @@ def create_user(shop_id: str, payload: UserCreate, actor_user_id: str) -> UserSu
                 name=payload.name.strip(),
                 phone=normalized_phone,
                 email=normalized_email,
-                password=payload.password,
+                password=hash_password(payload.password),
                 role=payload.role,
                 shop_id=_normalize_shop_id(shop_id),
                 subject=user_id,
@@ -243,7 +244,7 @@ def update_user(shop_id: str, user_id: str, payload: UserUpdate, actor_user_id: 
             values["email"] = normalized_email
             changed_fields.append("email")
         if payload.password is not None:
-            values["password"] = payload.password
+            values["password"] = hash_password(payload.password)
             changed_fields.append("password")
         if payload.role is not None:
             _validate_role(payload.role)

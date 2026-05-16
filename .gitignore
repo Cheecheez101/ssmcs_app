@@ -1,4 +1,6 @@
-# Miscellaneous
+# -------------------------
+# General / Miscellaneous
+# -------------------------
 *.class
 *.log
 *.pyc
@@ -13,16 +15,18 @@ Thumbs.db
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# -------------------------
+# IDE / Editor settings
+# -------------------------
+.idea/
 *.iml
 *.ipr
 *.iws
-.idea/
-
-# Visual Studio Code related
 .vscode/
 
-# Flutter/Dart/Pub related
+# -------------------------
+# Flutter / Dart / Pub
+# -------------------------
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
@@ -33,7 +37,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# Android related
+# -------------------------
+# Android
+# -------------------------
 /android/app/debug
 /android/app/profile
 /android/app/release
@@ -41,7 +47,9 @@ migrate_working_dir/
 *.keystore
 !/android/app/src/main/res/raw/keep.xml
 
-# iOS related
+# -------------------------
+# iOS
+# -------------------------
 ios/Pods/
 ios/.symlinks/
 ios/Flutter/Generated.xcconfig
@@ -49,7 +57,9 @@ ios/Flutter/flutter_export_environment.sh
 ios/ServiceDefinitions.json
 DerivedData/
 
-# Python related
+# -------------------------
+# Python
+# -------------------------
 __pycache__/
 *.py[cod]
 *$py.class
@@ -63,8 +73,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
 var/
@@ -73,7 +81,12 @@ wheels/
 .installed.cfg
 *.egg
 
-# Pytest / Coverage
+# ⚠️ IMPORTANT: Do NOT ignore Flutter's lib/ folder
+# Removed "lib/" and "lib64/" from Python section
+
+# -------------------------
+# Testing / Coverage
+# -------------------------
 .pytest_cache/
 .tox/
 .coverage
@@ -83,15 +96,8 @@ coverage.xml
 *.cover
 .hypothesist/
 
+# -------------------------
 # Database
+# -------------------------
 *.db
-*.sqlite3
-
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# Symbolication/Obfuscation related
-app.*.symbols
-app.*.map.json
+*.

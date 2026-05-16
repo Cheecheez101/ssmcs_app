@@ -143,6 +143,7 @@ class FakeShopRepository implements ShopRepository {
         final item = _items[index];
         _items[index] = ShopItem(
           id: item.id,
+          category: item.category,
           name: item.name,
           unit: item.unit,
           price: item.price,
@@ -163,6 +164,7 @@ class FakeShopRepository implements ShopRepository {
     final item = _items[index];
     _items[index] = ShopItem(
       id: item.id,
+      category: item.category,
       name: item.name,
       unit: item.unit,
       price: item.price,
@@ -212,6 +214,7 @@ class FakeShopRepository implements ShopRepository {
     final item = _items[index];
     _items[index] = ShopItem(
       id: item.id,
+      category: category,
       name: name,
       unit: item.unit,
       price: price,
@@ -231,6 +234,7 @@ class FakeShopRepository implements ShopRepository {
     final item = _items[index];
     _items[index] = ShopItem(
       id: item.id,
+      category: item.category,
       name: item.name,
       unit: item.unit,
       price: item.price,
@@ -238,6 +242,11 @@ class FakeShopRepository implements ShopRepository {
       isFavorite: !item.isFavorite,
       vatRate: item.vatRate,
     );
+  }
+
+  @override
+  Future<void> deleteItem(String itemId) async {
+    _items.removeWhere((item) => item.id == itemId);
   }
 
   @override
